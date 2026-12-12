@@ -1,38 +1,38 @@
 {
-  "version": "1.9.35",
-  "tagName": "v1.9.35",
-  "releaseUrl": "https://github.com/Yugongzi666/hh_music/releases/tag/v1.9.35",
+  "version": "1.9.36",
+  "tagName": "v1.9.36",
+  "releaseUrl": "https://github.com/Yugongzi666/hh_music/releases/tag/v1.9.36",
   "body": "见 Release 页更新说明",
   "assets": [
     {
       "abi": "arm64-v8a",
-      "name": "hh_music-v1.9.35-arm64-v8a.apk",
-      "url": "https://ghfast.top/https://github.com/Yugongzi666/hh_music/releases/download/v1.9.35/hh_music-v1.9.35-arm64-v8a.apk",
-      "size": 14581117
+      "name": "hh_music-v1.9.36-arm64-v8a.apk",
+      "url": "https://ghfast.top/https://github.com/Yugongzi666/hh_music/releases/download/v1.9.36/hh_music-v1.9.36-arm64-v8a.apk",
+      "size": 14784843
     },
     {
       "abi": "armeabi-v7a",
-      "name": "hh_music-v1.9.35-armeabi-v7a.apk",
-      "url": "https://ghfast.top/https://github.com/Yugongzi666/hh_music/releases/download/v1.9.35/hh_music-v1.9.35-armeabi-v7a.apk",
-      "size": 13574212
+      "name": "hh_music-v1.9.36-armeabi-v7a.apk",
+      "url": "https://ghfast.top/https://github.com/Yugongzi666/hh_music/releases/download/v1.9.36/hh_music-v1.9.36-armeabi-v7a.apk",
+      "size": 13777938
     },
     {
       "abi": "universal",
-      "name": "hh_music-v1.9.35-universal.apk",
-      "url": "https://ghfast.top/https://github.com/Yugongzi666/hh_music/releases/download/v1.9.35/hh_music-v1.9.35-universal.apk",
-      "size": 29559435
+      "name": "hh_music-v1.9.36-universal.apk",
+      "url": "https://ghfast.top/https://github.com/Yugongzi666/hh_music/releases/download/v1.9.36/hh_music-v1.9.36-universal.apk",
+      "size": 29763158
     },
     {
       "abi": "x86",
-      "name": "hh_music-v1.9.35-x86.apk",
-      "url": "https://ghfast.top/https://github.com/Yugongzi666/hh_music/releases/download/v1.9.35/hh_music-v1.9.35-x86.apk",
-      "size": 14905296
+      "name": "hh_music-v1.9.36-x86.apk",
+      "url": "https://ghfast.top/https://github.com/Yugongzi666/hh_music/releases/download/v1.9.36/hh_music-v1.9.36-x86.apk",
+      "size": 15109013
     },
     {
       "abi": "x86_64",
-      "name": "hh_music-v1.9.35-x86_64.apk",
-      "url": "https://ghfast.top/https://github.com/Yugongzi666/hh_music/releases/download/v1.9.35/hh_music-v1.9.35-x86_64.apk",
-      "size": 14905296
+      "name": "hh_music-v1.9.36-x86_64.apk",
+      "url": "https://ghfast.top/https://github.com/Yugongzi666/hh_music/releases/download/v1.9.36/hh_music-v1.9.36-x86_64.apk",
+      "size": 15109013
     }
   ]
 }
