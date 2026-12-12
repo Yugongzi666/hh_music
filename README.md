@@ -3,7 +3,7 @@
 > 基于 [kaosZL/ZL_Musicos](https://github.com/kaosZL/ZL_Musicos) 持续更新的 Android TV 大屏音乐播放器。
 
 - 新仓库：[Yugongzi666/hh_music](https://github.com/Yugongzi666/hh_music)
-- 当前版本：`1.9.35`
+- 当前版本：`1.9.36`
 - 默认音源：杰翔聚合音源 `v2.4.8`
 - 下载：[Releases](https://github.com/Yugongzi666/hh_music/releases)
 
@@ -21,7 +21,7 @@
 
 - App 名称改为：`hh_music`
 - 中文显示名：**婳婳音乐**
-- 启动页、桌面图标、手机遥控页和语言资源同步更新
+- 全新深色薄荷青音乐 logo、启动页、TV 横幅、桌面图标、手机遥控页和语言资源同步更新
 - 默认音乐源改为：**杰翔聚合音源 v2.4.8**
 - 增加 Android 标准 `MediaBrowserService`
 - 增加系统媒体源名称：**画画音乐**
