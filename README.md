@@ -1,282 +1,207 @@
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:111113,100:1F1F23&height=100&section=header" />
+# 婳婳音乐 TV
 
-<h1 align="center">婳婳音乐 TV</h1>
+> 基于 [kaosZL/ZL_Musicos](https://github.com/kaosZL/ZL_Musicos) 持续更新的 Android TV 大屏音乐播放器。
 
-<p align="center"><em>把客厅变成音乐厅 —— 大屏沉浸播放 · 手机扫码掌控 · 五大平台歌单直导 · 洛雪生态互通</em></p>
+- 新仓库：[Yugongzi666/hh_music](https://github.com/Yugongzi666/hh_music)
+- 当前版本：`1.9.35`
+- 默认音源：杰翔聚合音源 `v2.4.8`
+- 下载：[Releases](https://github.com/Yugongzi666/hh_music/releases)
 
-<div align="center">
-
-![Platform](https://img.shields.io/badge/platform-Android_TV_%7C_平板_%7C_车机-111113?style=flat-square)
-![Built with](https://img.shields.io/badge/React_Native_%2B_TypeScript-111113?style=flat-square)
-![License](https://img.shields.io/badge/license-Apache--2.0-111113?style=flat-square)
-[![Release](https://img.shields.io/github/v/release/Yugongzi666/hh_music?style=flat-square&color=1F6FEB)](https://github.com/Yugongzi666/hh_music/releases)
-[![Stars](https://img.shields.io/github/stars/Yugongzi666/hh_music?style=flat-square&color=F59E0B)](https://github.com/Yugongzi666/hh_music/stargazers)
-
-[![⬇️ Releases 下载](https://img.shields.io/badge/⬇️_Releases_下载-1F6FEB?style=for-the-badge)](https://github.com/Yugongzi666/hh_music/releases)
-[![⭐ 点个 Star 支持一下](https://img.shields.io/badge/⭐_点个_Star_支持一下-F59E0B?style=for-the-badge)](https://github.com/Yugongzi666/hh_music)
-[![📖 开发文档](https://img.shields.io/badge/📖_开发文档-6E7681?style=for-the-badge)](docs/DEVELOPMENT.md)
-
-</div>
-
-<img width="100%" src="docs/screenshots/播放页.png" alt="婳婳音乐 TV 播放页 · 流光背景与逐字歌词"/>
-
-> ⭐ **如果 婳婳音乐 TV 让你的客厅大屏听歌更舒服，欢迎顺手点亮右上角的 Star！**<br/>
-> 你的每一颗 ⭐ Star 都是项目持续迭代、修 Bug 与适配更多大屏设备的最大动力，也欢迎随时在 [Issues](https://github.com/Yugongzi666/hh_music/issues) 提建议或分享使用体验。
+![平台](https://img.shields.io/badge/platform-Android_TV_%7C_盒子_%7C_平板-111113?style=flat-square)
+![语音](https://img.shields.io/badge/小爱同学-语音控制-1F6FEB?style=flat-square)
+![License](https://img.shields.io/badge/license-Apache--2.0-green?style=flat-square)
 
 ---
 
-## 这是什么
+## 项目简介
 
-一台电视、一个遥控器、一部手机——**电视负责好看好听，手机负责一切输入**。
+婳婳音乐 TV 是在 ZL-Musicos 基础上更新的 Android TV 音乐播放器，保留原有的大屏焦点导航、音乐馆、歌单、逐字歌词和手机扫码控制，并针对小爱同学、默认音源和品牌信息做了增强。
 
-婳婳音乐 TV 是面向 Android TV / 电视盒子（并兼容横屏平板与车机触控）的洛雪生态大屏音乐播放器：支持**深色 / 浅色 / 根据系统**全局三态外观，播放页搭载 GPU 驱动**动态流光背景与逐字扫光歌词**，内置**音乐馆（排行 / 歌手 / 分类歌单）**与**搜歌手关注联动**；**QQ 音乐 / 网易云 / 酷狗 / 酷我 / 咪咕** 歌单链接直接复制粘贴一键导入，音源脚本、远程搜歌、数据同步与运行日志全部在手机浏览器一扫即达。
+### 基于 ZL-Musicos 的更新
 
-> ⚠️ 本项目仅用于学习、研究与个人设备体验，不内置任何版权音乐音频，不提供付费分发服务；如有权利问题请联系处理或删除相关内容。
-
----
-
-## 🎵 默认音源与语音
-
-首次启动会优先加载内置的 **杰翔聚合音源 v2.4.8**，并在设置中提供切换、删除和回退能力。该脚本由第三方作者维护，采用 MIT 许可证，不代表本项目内置或分发音频内容。
-
-- 音源地址：[杰翔聚合音源](https://gitee.com/yygitee118/jiexiang-Music-Source/raw/main/%E6%9D%B0%E7%BF%94%E9%9F%B3%E4%B9%90%E6%BA%90.js)
-- 系统语音启动词：**“小爱同学，打开婳婳音乐”**
-- 支持系统语音搜索 Intent、媒体键和 MediaSession 播控；实际可用范围取决于小米电视的超级小爱版本。
-- “婳”是生僻字，若电视将语音转写为“画画音乐”，需要根据实机结果进一步增加别名。
+- App 名称改为：`hh_music`
+- 中文显示名：**婳婳音乐**
+- 启动页、桌面图标、手机遥控页和语言资源同步更新
+- 默认音乐源改为：**杰翔聚合音源 v2.4.8**
+- 增加 Android 标准 `MediaBrowserService`
+- 增加系统媒体源名称：**画画音乐**
+- 增加小爱同学语音搜索和播放控制入口
+- 修复语音命令中 `play` 被误判为打开搜索页的问题
+- GitHub Actions 自动构建 APK 和更新清单
 
 ---
 
-## ✨ 功能全景
+## 小爱同学语音控制
 
-| | |
-| --- | --- |
-| 🎨 **流光逐字播放** | Apple Music TV 版式，GPU 驱动动态流光背景 + 毫秒级逐字扫光歌词；长按歌词进入全屏逐字大字模式 |
-| 🌓 **全局三态主题** | 偏好页支持**深色 / 浅色 / 根据系统**一键切换，全端分层焦点视觉与深/浅双色封面沉浸氛围 |
-| 🎵 **音乐馆与歌手** | 排行（官方榜 / 特色榜）、歌手（多地区筛选 + 无限分页 + 关注联动 + 歌曲/专辑/详情三 Tab）、分类歌单与全宽详情页 |
-| 📥 **五平台歌单直导** | **QQ 音乐 / 网易云 / 酷狗 / 酷我 / 咪咕** 歌单链接与短链一键直导（App 带文案分享直接粘贴，无需手动删字）；另支持清单匹配与洛雪原生备份恢复 |
-| 🔍 **搜歌与搜歌手** | 拼音首字母联想 + 联网热搜 + 电视输入法直输，支持「歌曲 / 歌手」双模式搜索，快捷关注与音乐馆实时同步 |
-| 🔄 **多端数据同步** | 对接洛雪桌面版 / 移动版同步服务，或自部署 [lx-music-sync-server](https://github.com/lyswhut/lx-music-sync-server) 作私人多端同步；覆盖操作二次确认 |
-| 📱 **手机互联控制台** | 手机扫码即达的网页控制台：远程搜歌、音源、歌单、同步、日志——会话全局常驻，收码不断连 |
-| 🗣 **小爱同学语音** | 支持系统语音启动/搜索 Intent 与 MediaSession 播控；实际能力取决于电视超级小爱版本 |
-| 🎚 **四档无损音质** | 128K / 320K / FLAC / Hi-Res 24bit；逐首自动匹配，取链失败自动降档并回退换源，设一次不用管 |
-| ⬆️ **应用内在线更新** | 冷启动 10 秒静默检查新版本（偏好页可开关），国内镜像直连下载、包体校验后一键安装，告别 U 盘侧载 |
-| 🎮 **遥控与触控双栖** | 自研空间焦点导航引擎（横向边界截停、长按菜单、全键位语义化，**81 项单测护航**）；偏好页支持**平板 / 车机触控返回模式** |
-| 🖥 **4K 恒定版式** | 1080p 观感基准，任意密度 4K 比例完全一致，只更清晰；`arm64-v8a` 安装包精简至约 **14 MB** |
+本项目同时使用：
 
----
+- Android `MediaSession`：处理播放、暂停、上一首、下一首
+- Android `MediaBrowserService`：向系统媒体源暴露“画画音乐”
+- Android 语音 Intent：接收搜索词和语音命令
+- 冷启动命令队列：App 未启动时不丢失语音命令
 
-## 🖥 大屏界面
+> 实际可用能力取决于小米电视的系统版本、超级小爱版本和 Xiaomi 媒体源策略。建议使用超级小爱 V5.10 及以上版本。
 
-<table>
-  <tr>
-    <td width="33%" align="center"><sub><b>首页 · 今日推荐</b></sub><br/><img src="docs/screenshots/首页.png" alt="首页"/></td>
-    <td width="33%" align="center"><sub><b>全屏逐字歌词 · 流光背景</b></sub><br/><img src="docs/screenshots/全屏歌词.png" alt="全屏逐字歌词"/></td>
-    <td width="33%" align="center"><sub><b>歌单详情 · 全宽表格</b></sub><br/><img src="docs/screenshots/歌单详情.png" alt="歌单详情"/></td>
-  </tr>
-  <tr>
-    <td width="33%" align="center"><sub><b>音乐馆 · 官方榜</b></sub><br/><img src="docs/screenshots/排行榜.png" alt="音乐馆排行"/></td>
-    <td width="33%" align="center"><sub><b>音乐馆 · 热门歌手与关注</b></sub><br/><img src="docs/screenshots/音乐馆-歌手.png" alt="音乐馆歌手"/></td>
-    <td width="33%" align="center"><sub><b>音乐馆 · 分类歌单</b></sub><br/><img src="docs/screenshots/音乐馆-分类歌单.png" alt="音乐馆分类歌单"/></td>
-  </tr>
-  <tr>
-    <td width="33%" align="center"><sub><b>搜索 · 歌曲与歌手</b></sub><br/><img src="docs/screenshots/搜索.png" alt="搜索"/></td>
-    <td width="33%" align="center"><sub><b>我的歌单</b></sub><br/><img src="docs/screenshots/我的歌单.png" alt="我的歌单"/></td>
-    <td width="33%" align="center"><sub><b>播放列表</b></sub><br/><img src="docs/screenshots/播放列表.png" alt="播放列表"/></td>
-  </tr>
-  <tr>
-    <td width="33%" align="center"><sub><b>偏好 · 全局三态主题</b></sub><br/><img src="docs/screenshots/偏好-外观.png" alt="偏好外观"/></td>
-    <td width="33%" align="center"><sub><b>偏好 · 操控与启动</b></sub><br/><img src="docs/screenshots/偏好-操控.png" alt="偏好操控"/></td>
-    <td width="33%" align="center"><sub><b>设置 · 单栏主页</b></sub><br/><img src="docs/screenshots/设置.png" alt="设置"/></td>
-  </tr>
-</table>
+### 支持指令示例
 
----
-
-## 📱 手机互联控制台
-
-电视上所有需要打字的操作，都在手机浏览器完成。搜索页点击「扫码输歌」直达搜歌页，设置页按 OK 出示二维码即可管理全局——  
-采用 iOS 风格毛玻璃 **4 Tab 分栏**（搜歌 / 歌单 / 音源 / 更多），内置**亮色 / 暗色**一键切换；会话全局常驻，收起二维码、退出页面都不断连，**长按确认才真正关闭**。
-
-<table>
-  <tr>
-    <td width="33%" align="center"><sub><b>远程搜歌 · 暗夜毛玻璃</b></sub><br/><img src="docs/screenshots/手机-远程搜歌.png" alt="远程搜歌（暗色）"/></td>
-    <td width="33%" align="center"><sub><b>远程搜歌 · 浅色模式</b></sub><br/><img src="docs/screenshots/手机-远程搜歌-浅色.png" alt="远程搜歌（浅色）"/></td>
-    <td width="33%" align="center"><sub><b>音源管理与导入</b></sub><br/><img src="docs/screenshots/手机-音源导入.png" alt="音源管理与导入"/></td>
-  </tr>
-  <tr>
-    <td width="33%" align="center"><sub><b>歌单导入</b></sub><br/><img src="docs/screenshots/手机-歌单导入.png" alt="歌单导入"/></td>
-    <td width="33%" align="center"><sub><b>歌单管理</b></sub><br/><img src="docs/screenshots/手机-歌单管理.png" alt="歌单管理"/></td>
-    <td width="33%" align="center"><sub><b>数据同步 · 运行日志</b></sub><br/><img src="docs/screenshots/手机-数据同步.png" alt="数据同步与运行日志"/></td>
-  </tr>
-</table>
-
-- **远程搜歌**：手机输入中文歌名 / 歌手一键推送到电视搜索，实时同步电视「最近搜索」胶囊（点即重搜），支持一键清空历史
-- **音源导入**：粘贴脚本链接或 JS 内容一键导入，已装音源可切换、可删除（自定义源初始化异常 12 秒看门狗自动回退）
-- **歌单导入**：**QQ 音乐 / 网易云 / 酷狗 / 酷我 / 咪咕** 公开歌单分享链接直接粘贴即导（带分享文案也能自动提取）、支持「歌名 - 歌手」清单与洛雪原生备份文件（`.json` / `.lxmc` / 压缩包）
-- **歌单管理**：新建、中文改名、删除、导出洛雪格式备份
-- **数据同步与运行日志**：填入洛雪同步服务地址与连接码即连（覆盖操作二次确认）；运行日志 3 秒实时滚动、可暂停、一键复制——排障不用连电脑
-
-> 💡 **私人多端同步**：洛雪官方提供独立的数据同步服务 [lx-music-sync-server](https://github.com/lyswhut/lx-music-sync-server)——有自己的服务器即可部署为私人同步服务，电视端在手机互联页填入其地址接入，多台设备（含洛雪桌面版 / 移动版）共享同一歌单与收藏。
-
----
-
-## 🚀 快速上手
-
-1. **安装**：前往 [Releases](https://github.com/Yugongzi666/hh_music/releases) 下载最新 APK（大多数 64 位电视选 `arm64-v8a`，仅约 14 MB；不确定设备架构直接选 `universal`），U 盘或局域网传输安装
-2. **音源**：首次启动已内置杰翔聚合音源；如需更换，进入 **设置 → 音源管理**，或使用手机扫码导入自定义脚本
-3. **导歌单（可选）**：在手机音乐 App（QQ / 网易云 / 酷狗 / 酷我 / 咪咕）复制公开歌单链接 → 粘贴到手机页「导入歌单」提交，整张歌单瞬间同步到电视
-4. **开始听**：首页听推荐、去**音乐馆**逛排行 / 歌手 / 分类歌单、或在搜索页输 `zjl` 试试——之后 App 会自动提示新版本，直接在线升级
-
----
-
-## 🎮 遥控器语义
-
-| 按键 | 行为 |
-| --- | --- |
-| 方向键 | 移动焦点（自研空间导航引擎，横向边界截停不乱飞） |
-| OK | 打开 / 播放 / 触发；播放页歌词区 = 暂停 · 继续 |
-| **长按 OK** | 上下文菜单：列表项加歌单 / 收藏 / 查看歌手 / 删除、歌手卡片快捷关注、歌单卡片改名、搜索历史删单条、歌词区进全屏歌词 |
-| Menu / 上 / 下（播放页） | 呼出控制栏并聚焦播放键（常驻，Back 收起） |
-| 左 / 右（播放页 · 栏隐藏） | 直控上一首 / 下一首 |
-| 左 / 右（播放页 · 栏呼出） | 焦点导航，切歌聚焦按钮后按 OK |
-| Back | 关弹窗 / 收控制栏 / 返回上页（平板/车机模式可点左上角返回胶囊） |
-| 媒体键 | 播放暂停 / 上下曲，全局响应 |
-
----
-
-## 📋 歌单能力速览
-
-| 场景 | 操作 |
-| --- | --- |
-| 五平台链接导入 | 手机页直接粘贴 **QQ / 网易云 / 酷狗 / 酷我 / 咪咕** 公开歌单分享链接（整段带文案直接粘，自动保留封面） |
-| 清单 / 备份导入 | 手机页支持「歌名 - 歌手」逐行清单（高置信度搜索匹配，未匹配点名告知）与洛雪 `.json` / `.lxmc` / 压缩包 |
-| 收藏与加歌 | 任意歌曲行长按 OK → ❤ 收藏 / 加入歌单（带曲目数、防重复提示） |
-| 新建 / 改名 / 删除 | 手机页集中管理；电视端长按歌单卡片也可屏上改名 |
-| 导出备份 & 同步 | 手机页一键导出洛雪格式 `.json`；配置同步服务即可与桌面版 / 移动版自动一致 |
-
----
-
-<details>
-<summary><b>🌟 全部特性明细（点击展开）</b></summary>
-
-**播放与视觉体验**
-- **流光背景与逐字扫光歌词**：借鉴 Coda 视觉设计，GPU 驱动多光球柔和流光 + 毫秒级逐字扫光歌词渲染（兼容网易云 / 酷狗 / QQ / 酷我逐字时间戳，无逐字数据时自然语速合成），歌词区长按 OK 进入全屏大字逐字歌词模式。
-- **全局三态主题**：偏好设置一键切换 **深色 / 浅色 / 根据系统**，采用大厂级分层焦点视觉；深浅模式均支持封面主色提取与沉浸氛围渐变，无色带无方块。
-- **播放键状态锁存 & 播放保活**：切歌取链间隙不闪「已暂停」；播放中持有屏幕常亮防止系统屏保打断；可在偏好页自由开关「切后台继续播放」。
-
-**音乐馆、歌手与搜索**
-- **音乐馆（排行 / 歌手 / 分类歌单）**：精选官方榜与特色榜带 Top3 预览；热门歌手支持多地区筛选、无限翻页与本地「关注歌手」管理；分类歌单与排行榜点击进入全宽详情页。
-- **歌手详情页**：支持「歌曲 / 专辑 / 详情」三 Tab 浏览，支持从任意歌曲长按「查看歌手」直达。
-- **双模式搜索**：支持「歌曲 / 歌手」切换搜索（歌手结果快捷关注并与音乐馆实时同步）；支持拼音首字母联想、联网热搜、电视系统输入法直输以及手机扫码远程输歌。
-
-**五大平台外部歌单与手机互联**
-- **五大平台链接全链路打通**：支持 QQ 音乐（`i2.y.qq.com` / `y.qq.com` / `c6.y.qq.com`）、网易云（`weapi/v3` 含千首以上大歌单分页与 `163cn.tv` / `163cn.link` 短链）、酷狗（网页 / H5 `plist/list` / `gcid_` 重定向短链）、酷我（含 `?pid=` 与波点）、咪咕（`v3` / `v5` / H5 分享链接）；自动剥离分享文案与尾部标点。
-- **手机互联控制台**：iOS 毛玻璃 4 Tab 网页控制台（搜歌 / 歌单 / 音源 / 更多），内置亮/暗切换，会话全局常驻；运行日志 3 秒实时轮询、支持暂停与一键复制。
-
-**音质、音源与偏好中心**
-- **四档音质（128K / 320K / FLAC / Hi-Res 24bit）**：逐首自动匹配，不支持自动降档；取链失败先同源降档重试、全败自动回退换源。
-- **完整音源治理**：自定义 / 预置源统一管理与删除，内置 12 秒脚本初始化看门狗，删源或失效自动回退；播放页显示可读音源名，绝不暴露内部 ID。
-- **偏好功能开关中心**：集中管理外观主题、平板/车机触控返回胶囊、启动记住上次音源、播放页音源标识显隐、切后台继续播放、冷启动自动检查更新等开关。
-
-**系统与工程质量**
-- **在线更新闭环**：冷启动 10 秒静默检查新版，国内镜像链自动重试下载并严格校验 HTTP 状态与包体体积，支持 Android 5.1+ 至最新系统一键安装。
-- **自研焦点与返回键引擎**：空间方向打分 + 同排优先 + 横向边界截停 + 显式导航链 + 按键合并排队 + z 级返回键路由；**81 项纯逻辑单元测试 + CI TypeScript 零错误门禁**护航。
-- **轻量构建**：R8 混淆 + 分 ABI 打包，`arm64-v8a` 安装包仅约 **14 MB**，`universal` 约 **29 MB**。
-
-</details>
-
----
-
-## 🛠 构建与开发
-
-📖 **完整开发文档：[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**——按键链路、自研焦点引擎、音源/音质、更新分发、发版流程、历史血泪墙与修改守则，参与开发前必读。
-
-<details>
-<summary><b>点击展开本地开发与构建说明</b></summary>
-
-**环境要求**：Node.js 20+ / npm 8.5+ / JDK 17 / Android SDK / Gradle / Android TV、盒子或模拟器
-
-**本地构建**：
-
-```bash
-npm install
-npm run tv:assemble
-```
-
-构建产物位于（五种架构）：
+启动或切回 App：
 
 ```text
-android/app/build/outputs/apk/release/hh_music-<版本>-lulu-arm64-v8a.apk
-android/app/build/outputs/apk/release/hh_music-<版本>-lulu-armeabi-v7a.apk
-android/app/build/outputs/apk/release/hh_music-<版本>-lulu-x86_64.apk
-android/app/build/outputs/apk/release/hh_music-<版本>-lulu-x86.apk
-android/app/build/outputs/apk/release/hh_music-<版本>-lulu-universal.apk
+小爱同学，打开婳婳音乐
+小爱同学，打开画画音乐
 ```
 
-应用包名：`cn.toside.music.mobile`
+播放控制：
 
-**类型检查、代码检查与单测**：
-
-```bash
-npx tsc --noEmit  # TypeScript 零错误门禁
-npm run tv:lint   # ESLint 检查
-npm test          # 81 项单元测试（焦点引擎 / 歌词与逐字 / 音乐馆与歌手 / 主题色板 / 外部歌单导入 / 更新镜像链）
+```text
+小爱同学，暂停
+小爱同学，继续播放
+小爱同学，下一首
+小爱同学，上一首
+小爱同学，停止播放
 ```
 
-**ADB 模拟遥控器**：
+搜索与点歌：
 
-```bash
-npm run tv:remote -- up
-npm run tv:remote -- right right ok
-adb shell input keyevent 82   # 模拟 Menu 键
+```text
+小爱同学，搜索周杰伦
+小爱同学，播放周杰伦
+小爱同学，我想听周杰伦
+小爱同学，播放晴天
 ```
 
-**CI 云构建**：push 到 `master` / `dev` 自动跑类型门禁、单测并构建 release APK（R8 混淆）；`master` 发版自动上传五架构 APK 至 Release 并维护应用内更新清单 `publish/tv-version.json`。
+搜索类命令会优先打开电视端搜索页并填入选中的关键词。为了避免误播翻唱、Live 或错误版本，默认不会自动播放搜索结果第一条；可以在播放器中手动选择。
 
-</details>
+### 语音源显示名称
+
+系统媒体源名称已经配置为：
+
+```text
+画画音乐
+```
+
+这样即使“婳”字被语音识别成“画”，也能通过“画画音乐”作为媒体源名称进行匹配。
+
+如果超级小爱的音乐播放源列表中仍然没有“画画音乐”，通常不是 App 内缺少实现，而是电视系统对第三方媒体源有白名单或版本限制。本项目已经提供标准 `MediaBrowserService`，但无法绕过小米系统级白名单。
 
 ---
 
-## 📦 适配设备
+## 默认音源
 
-- **安卓电视 / 电视盒子**：全分辨率等比适配，已在 75 寸 4K Android TV 与多品牌电视 / 盒子实测
-- **横屏平板 / 车机设备**：在「偏好设置」开启 **平板 / 车机触控模式**，各页面左上角常驻返回按钮，无遥控器也能顺手操作
-- **架构选择**：`arm64-v8a`（推荐，约 14 MB，适配绝大多数 64 位设备） · `armeabi-v7a`（老款 32 位设备） · `universal`（拿不准选它） · `x86_64` / `x86`（模拟器） · 常见问题见 [FAQ](FAQ.md)
+首次启动优先加载：
+
+**杰翔聚合音源 v2.4.8**
+
+- 来源：[Gitee 音源脚本](https://gitee.com/yygitee118/jiexiang-Music-Source/raw/main/%E6%9D%B0%E7%BF%94%E9%9F%B3%E4%B9%90%E6%BA%90.js)
+- 许可：MIT
+- 打包位置：`android/app/src/main/assets/script/tv-default-user-api-jiexiang.js`
+- 音源脚本由第三方作者维护，本项目不存储或分发音频文件
+
+原有预置音源“聚合 API”和“野草”继续保留，作为默认音源失效时的后备。
+
+在设置中可以：
+
+- 切换音源
+- 删除当前音源
+- 导入自定义音源
+- 通过手机扫码管理音源
 
 ---
 
-## 🙌 致谢
+## 安装
 
-- [lx-music-mobile](https://github.com/lyswhut/lx-music-mobile)：原始移动端洛雪音乐开源项目
-- [lx-music-mobile-lulu](https://github.com/pdone/lx-music-mobile-lulu)：TV 化早期基础分支
-- [Coda](https://github.com/Wow-CaiCai/Coda)：流光背景与逐字歌词等大屏视觉设计灵感参考
-- Apple Music TV / tvOS：沉浸式大屏播放页与焦点层次交互参考
-- 每一位提交 Issue、实测反馈与点亮 Star 的朋友
+推荐大多数 64 位电视或盒子：
 
-沿用原项目协议，详见 [LICENSE](LICENSE)。
+[下载 arm64-v8a APK](https://github.com/Yugongzi666/hh_music/releases/latest)
+
+不确定电视架构时：
+
+[下载 universal APK](https://github.com/Yugongzi666/hh_music/releases/latest)
+
+安装后第一次启动建议：
+
+1. 打开一次婳婳音乐，让系统注册媒体服务
+2. 确认桌面名称为“婳婳音乐”
+3. 在超级小爱中尝试“打开婳婳音乐”
+4. 播放一首歌后尝试“暂停”“下一首”
+5. 如果音乐播放源列表没有刷新，重启电视后再查看
 
 ---
 
-## ⭐ 支持项目 & Star History
+## 常见问题
 
-如果这个项目帮到了你，或者你喜欢它在客厅电视上的播放体验，欢迎用以下方式支持我们：
+### 小爱无法打开婳婳音乐
 
-- 👉 点击页面右上角的 **⭐ Star**，让更多喜欢大屏听歌的朋友发现它
-- 💬 遇到问题或有好点子？欢迎提 [Issue](https://github.com/Yugongzi666/hh_music/issues)，每一条真实反馈我们都会认真看
-- 📢 分享给身边有安卓电视 / 投影仪 / 电视盒子 / 车机的朋友
+确认电视机型支持第三方应用语音启动，并尝试：
 
-<div align="center">
+```text
+小爱同学，打开画画音乐
+```
 
-[![⭐ 给 婳婳音乐 TV 点颗 Star](https://img.shields.io/badge/⭐_喜欢就点颗_Star_支持一下-F59E0B?style=for-the-badge)](https://github.com/Yugongzi666/hh_music)
+“婳”是生僻字，部分电视会把它识别成“画”。
 
-</div>
+### 小爱可以打开，但不能播控
 
-<br/>
+确认：
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Yugongzi666/hh_music&type=Date&theme=dark" />
-  <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Yugongzi666/hh_music&type=Date" />
-  <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Yugongzi666/hh_music&type=Date" />
-</picture>
+- 电视超级小爱版本较新
+- 婳婳音乐正在后台播放
+- 系统没有限制后台媒体服务
+- 安装的是 `1.9.35` 或更新版本
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:111113,100:1F1F23&height=60&section=footer" />
+### 音乐播放源里没有画画音乐
+
+本项目已经注册：
+
+```xml
+<action android:name="android.media.browse.MediaBrowserService" />
+```
+
+并提供媒体源名称“画画音乐”。如果仍然不显示，通常是小米电视系统没有开放第三方媒体源，属于系统白名单限制，不是普通 App 代码可以强制添加的。
+
+---
+
+## 遥控器和手机控制
+
+即使小爱语音不可用，仍可使用：
+
+- 电视遥控器方向键 / OK / 返回键
+- 媒体播放键
+- 手机扫码进入手机互联控制台
+- 手机端远程搜歌、导入音源和歌单
+- 手机端查看运行日志
+
+---
+
+## 构建
+
+本地只做代码修改，APK 通过 GitHub Actions 构建：
+
+[查看构建工作流](https://github.com/Yugongzi666/hh_music/actions/workflows/build-apk.yml)
+
+构建流程：
+
+```text
+npm ci
+→ TypeScript 类型检查
+→ 单元测试
+→ React Native Bundle
+→ Gradle assembleRelease
+→ 上传 APK
+→ 创建/更新 Release
+→ 更新 publish/tv-version.json
+```
+
+---
+
+## 致谢与许可
+
+本项目基于以下开源项目继续开发：
+
+- [LX Music](https://github.com/lyswhut/lx-music-mobile)
+- [ZL-Musicos](https://github.com/kaosZL/ZL_Musicos)
+- [lx-music-mobile-lulu](https://github.com/pdone/lx-music-mobile-lulu)
+
+默认音源：杰翔聚合音源，MIT License。
+
+本项目仅用于学习、研究和个人设备体验，不内置任何版权音乐音频，不提供付费分发服务。请遵守当地法律法规及音乐平台版权要求。

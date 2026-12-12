@@ -69,7 +69,9 @@ public final class VoiceCommandBridge {
     }
 
     String command = null;
-    if (Intent.ACTION_SEARCH.equals(action)
+    if (Intent.ACTION_VOICE_COMMAND.equals(action) && !TextUtils.isEmpty(explicitCommand)) {
+      command = explicitCommand;
+    } else if (Intent.ACTION_SEARCH.equals(action)
       || Intent.ACTION_ASSIST.equals(action)
       || Intent.ACTION_VOICE_COMMAND.equals(action)) {
       command = TextUtils.isEmpty(query) ? "openSearch" : "search";
@@ -85,13 +87,27 @@ public final class VoiceCommandBridge {
     command = normalizeCommand(command, query);
     if (command == null) return;
 
+    emitVoiceEvent(command, query, action, intent);
+  }
+
+  /** Used by MediaBrowserServiceCompat callbacks when the system assistant invokes media controls. */
+  public static void sendVoiceCommand(String command, String query, String rawAction) {
+    String normalized = normalizeCommand(command, query);
+    if (normalized == null) return;
+    emitVoiceEvent(normalized, query, rawAction, null);
+  }
+
+  private static void emitVoiceEvent(String command, String query, String action, Intent intent) {
     String safeQuery = query == null ? "" : query.trim();
     WritableMap event = Arguments.createMap();
     event.putString("id", "voice-" + System.currentTimeMillis() + "-" + SEQUENCE.incrementAndGet());
     event.putString("action", command);
     event.putString("query", safeQuery);
-    event.putString("rawAction", action);
-    event.putString("sourcePackage", firstNonEmpty(intent.getPackage(), intent.getComponent() == null ? null : intent.getComponent().getPackageName()));
+    event.putString("rawAction", action == null ? "" : action);
+    String sourcePackage = intent == null
+      ? "media-browser"
+      : firstNonEmpty(intent.getPackage(), intent.getComponent() == null ? null : intent.getComponent().getPackageName());
+    event.putString("sourcePackage", sourcePackage == null ? "media-browser" : sourcePackage);
     event.putDouble("timestamp", System.currentTimeMillis());
 
     Log.i(TAG, "intent action=" + action + " command=" + command + " query=" + safeQuery);
