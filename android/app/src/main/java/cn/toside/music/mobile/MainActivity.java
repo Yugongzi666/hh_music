@@ -84,7 +84,7 @@ public class MainActivity extends NavigationActivity {
   }
 
   @Override
-  protected void onNewIntent(Intent intent) {
+  public void onNewIntent(Intent intent) {
     super.onNewIntent(intent);
     setIntent(intent);
     VoiceCommandBridge.handleIntent(intent);
