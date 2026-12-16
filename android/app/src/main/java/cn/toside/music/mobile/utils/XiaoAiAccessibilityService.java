@@ -47,55 +47,82 @@ public class XiaoAiAccessibilityService extends AccessibilityService {
 
   private final Runnable scanRunnable = new Runnable() {
     @Override public void run() {
-      pendingScan = false;
-      scanPlayerAndBridge();
+      try {
+        pendingScan = false;
+        scanPlayerAndBridge();
+      } catch (Throwable error) {
+        Log.e(TAG, "scan failed", error);
+      }
     }
   };
 
   @Override protected void onServiceConnected() {
-    super.onServiceConnected();
-    windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
-    Log.i(TAG, "accessibility service connected");
-    sendStatus("无障碍服务已连接，等待超级小爱语音");
+    try {
+      super.onServiceConnected();
+      windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+      Log.i(TAG, "accessibility service connected");
+      sendStatus("无障碍服务已连接，等待超级小爱语音");
+    } catch (Throwable error) {
+      Log.e(TAG, "onServiceConnected failed", error);
+    }
   }
 
   @Override public void onAccessibilityEvent(AccessibilityEvent event) {
-    if (event == null || event.getPackageName() == null) return;
-    String pkg = event.getPackageName().toString();
-    if ("com.xiaomi.voicecontrol".equals(pkg)) {
-      captureVoiceTexts(event);
-      return;
-    }
-    if ("com.mitv.tvhome".equals(pkg)
-      || "com.kugou.android".equals(pkg)
-      || "com.tencent.qqmusic".equals(pkg)
-      || "com.netease.cloudmusic".equals(pkg)) {
-      // 超级小爱的音乐请求会先拉起小米电视桌面/内置音乐插件的播放器窗口。
-      // 以短时间窗口捕获窗口变化，再定时扫描当前播放器节点。
-      capturePlayerTexts(event, pkg);
-      scheduleScan();
+    try {
+      if (event == null || event.getPackageName() == null) return;
+      String pkg = event.getPackageName().toString();
+      if ("com.xiaomi.voicecontrol".equals(pkg)) {
+        captureVoiceTexts(event);
+        return;
+      }
+      if ("com.mitv.tvhome".equals(pkg)
+        || "com.kugou.android".equals(pkg)
+        || "com.tencent.qqmusic".equals(pkg)
+        || "com.netease.cloudmusic".equals(pkg)
+        || "com.netease.cloudmusic.tv".equals(pkg)) {
+        // 超级小爱的音乐请求会先拉起小米电视桌面/内置音乐插件的播放器窗口。
+        // 以短时间窗口捕获窗口变化，再定时扫描当前播放器节点。
+        capturePlayerTexts(event, pkg);
+        scheduleScan();
+      }
+    } catch (Throwable error) {
+      Log.e(TAG, "onAccessibilityEvent failed", error);
     }
   }
 
   @Override public void onInterrupt() {
-    handler.removeCallbacks(scanRunnable);
-    pendingScan = false;
-    hideOverlay();
-    Log.i(TAG, "accessibility service interrupted");
+    try {
+      handler.removeCallbacks(scanRunnable);
+      pendingScan = false;
+      hideOverlay();
+      Log.i(TAG, "accessibility service interrupted");
+    } catch (Throwable error) {
+      Log.e(TAG, "onInterrupt failed", error);
+    }
   }
 
   @Override public void onDestroy() {
-    handler.removeCallbacks(scanRunnable);
-    hideOverlay();
-    Log.i(TAG, "accessibility service destroyed");
-    super.onDestroy();
+    try {
+      handler.removeCallbacks(scanRunnable);
+      hideOverlay();
+      Log.i(TAG, "accessibility service destroyed");
+    } catch (Throwable error) {
+      Log.e(TAG, "onDestroy failed", error);
+    }
+    try { super.onDestroy(); } catch (Throwable ignored) {}
   }
 
   private void captureVoiceTexts(AccessibilityEvent event) {
-    for (CharSequence text : event.getText()) addVoiceText(text);
-    AccessibilityNodeInfo root = getRootInActiveWindow();
-    if (root != null) {
-      try { collectTexts(root, 0); } finally { root.recycle(); }
+    try {
+      if (event.getText() != null) {
+        for (CharSequence text : event.getText()) addVoiceText(text);
+      }
+      AccessibilityNodeInfo root = getRootInActiveWindow();
+      if (root != null) {
+        try { collectTexts(root, 0); } finally { root.recycle(); }
+      }
+    } catch (Throwable error) {
+      Log.e(TAG, "captureVoiceTexts failed", error);
     }
   }
 
@@ -132,14 +159,18 @@ public class XiaoAiAccessibilityService extends AccessibilityService {
   }
 
   private void capturePlayerTexts(AccessibilityEvent event, String pkg) {
-    if (event.getText() != null) {
-      for (CharSequence text : event.getText()) {
-        String value = text == null ? "" : text.toString().trim();
-        if (value.length() < 2 || value.length() > 160) continue;
-        if (value.contains("播放") || value.contains("搜索") || value.contains("小爱")) continue;
-        if ("com.mitv.tvhome".equals(pkg)) playerTexts.add(value);
+    try {
+      if (event.getText() != null) {
+        for (CharSequence text : event.getText()) {
+          String value = text == null ? "" : text.toString().trim();
+          if (value.length() < 2 || value.length() > 160) continue;
+          if (value.contains("播放") || value.contains("搜索") || value.contains("小爱")) continue;
+          if ("com.mitv.tvhome".equals(pkg)) playerTexts.add(value);
+        }
+        while (playerTexts.size() > 30) playerTexts.remove(0);
       }
-      while (playerTexts.size() > 30) playerTexts.remove(0);
+    } catch (Throwable error) {
+      Log.e(TAG, "capturePlayerTexts failed", error);
     }
   }
 
@@ -251,20 +282,26 @@ public class XiaoAiAccessibilityService extends AccessibilityService {
 
   private String findPlayerText(AccessibilityNodeInfo root, String[] ids, String[] hints) {
     if (root == null) return "";
-    for (String id : ids) {
-      List<AccessibilityNodeInfo> nodes = root.findAccessibilityNodeInfosByViewId(id);
-      if (nodes == null) continue;
-      for (AccessibilityNodeInfo node : nodes) {
-        if (node == null) continue;
-        CharSequence value = node.isVisibleToUser() ? node.getText() : null;
-        if (value == null) value = node.getContentDescription();
-        if (value != null && !TextUtils.isEmpty(value.toString().trim())) {
-          String result = value.toString().trim();
-          node.recycle();
-          return result;
+    try {
+      for (String id : ids) {
+        List<AccessibilityNodeInfo> nodes = root.findAccessibilityNodeInfosByViewId(id);
+        if (nodes == null) continue;
+        for (AccessibilityNodeInfo node : nodes) {
+          if (node == null) continue;
+          try {
+            if (!node.isVisibleToUser()) continue;
+            CharSequence value = node.getText();
+            if (value == null) value = node.getContentDescription();
+            if (value != null && !TextUtils.isEmpty(value.toString().trim())) {
+              return value.toString().trim();
+            }
+          } finally {
+            try { node.recycle(); } catch (Throwable ignored) {}
+          }
         }
-        node.recycle();
       }
+    } catch (Throwable error) {
+      Log.e(TAG, "findPlayerText failed", error);
     }
     return "";
   }

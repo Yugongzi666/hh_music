@@ -102,13 +102,15 @@ public class UtilsEvent {
       .emit(TV_VOICE_EVENT, params);
   }
   public static void sendXiaoAiBridgeStatus(String status) {
-    if (sharedReactContext == null || !sharedReactContext.hasActiveCatalystInstance()) return;
-    WritableMap params = Arguments.createMap();
-    params.putString("status", status == null ? "" : status);
-    params.putDouble("timestamp", System.currentTimeMillis());
-    sharedReactContext
-      .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
-      .emit(XIAO_AI_BRIDGE_STATUS, params);
+    try {
+      if (sharedReactContext == null || !sharedReactContext.hasActiveCatalystInstance()) return;
+      WritableMap params = Arguments.createMap();
+      params.putString("status", status == null ? "" : status);
+      params.putDouble("timestamp", System.currentTimeMillis());
+      sharedReactContext
+        .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
+        .emit(XIAO_AI_BRIDGE_STATUS, params);
+    } catch (Throwable ignored) { }
   }
 
 }
