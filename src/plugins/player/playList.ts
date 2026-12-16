@@ -4,6 +4,7 @@ import { defaultUrl } from '@/config'
 // import { action as playerAction } from '@/store/modules/player'
 import settingState from '@/store/setting/state'
 import playerState from '@/store/player/state'
+import { updateMediaBrowserState } from '@/utils/nativeModules/utils'
 
 
 const list: LX.Player.Track[] = []
@@ -230,6 +231,18 @@ const updateMetaInfo = async(mInfo: LX.Player.MusicInfo) => {
     duration: state.prevDuration || 0,
     lyric: getCurrentFullLyric(mInfo.id),
   }, state.isPlaying)
+  let position = 0
+  try { position = await TrackPlayer.getPosition() } catch {}
+  const playbackState = await TrackPlayer.getState().catch(() => State.None)
+  updateMediaBrowserState({
+    title: mInfo.name ?? '',
+    artist: mInfo.singer ?? '',
+    album: mInfo.album ?? '',
+    duration: state.prevDuration || 0,
+    position: position * 1000,
+    isPlaying: state.isPlaying,
+    playbackState,
+  })
 }
 
 

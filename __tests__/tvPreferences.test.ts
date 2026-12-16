@@ -25,15 +25,17 @@ import {
   resolveEffectiveTVTheme,
 } from '../src/theme/tvPalette'
 
-test('偏好注册表：包含全部 11 项配置且 key 唯一无重复', () => {
+test('偏好注册表：包含全部 13 项配置且 key 唯一无重复', () => {
   const keys = TV_PREFERENCE_GROUPS.flatMap(group => group.items.map(item => item.key))
-  eq(keys.length, 11)
-  eq(new Set(keys).size, 11)
+  eq(keys.length, 13)
+  eq(new Set(keys).size, 13)
   eq(keys, [
     'tv.themeMode',
     'tv.fullscreenLyricSize',
     'tv.showPlayerSource',
     'tv.backgroundPlay',
+    'tv.xiaoaiBridge',
+    'tv.xiaoaiAutoPlay',
     'tv.showHomeQuickCards',
     'tv.homeQuickSlots',
     'tv.showTouchBackButton',

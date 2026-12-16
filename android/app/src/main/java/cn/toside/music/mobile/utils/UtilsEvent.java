@@ -16,6 +16,7 @@ public class UtilsEvent {
   public static final String LAN_SOURCE_EVENT = "lan-source-event";
   public static final String IME_EXIT_EVENT = "ime-exit";
   public static final String TV_VOICE_EVENT = "tv-voice-event";
+  public static final String XIAO_AI_BRIDGE_STATUS = "xiaoai-bridge-status";
 
   private static final int MAX_PENDING_VOICE_EVENTS = 20;
   private static final ArrayDeque<WritableMap> pendingVoiceEvents = new ArrayDeque<>();
@@ -100,4 +101,14 @@ public class UtilsEvent {
       .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
       .emit(TV_VOICE_EVENT, params);
   }
+  public static void sendXiaoAiBridgeStatus(String status) {
+    if (sharedReactContext == null || !sharedReactContext.hasActiveCatalystInstance()) return;
+    WritableMap params = Arguments.createMap();
+    params.putString("status", status == null ? "" : status);
+    params.putDouble("timestamp", System.currentTimeMillis());
+    sharedReactContext
+      .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
+      .emit(XIAO_AI_BRIDGE_STATUS, params);
+  }
+
 }

@@ -3,6 +3,8 @@ package cn.toside.music.mobile.utils;
 import android.app.SearchManager;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.support.v4.media.MediaBrowserCompat;
 import android.support.v4.media.MediaDescriptionCompat;
 import android.support.v4.media.MediaMetadataCompat;
@@ -15,6 +17,7 @@ import androidx.media.MediaBrowserServiceCompat;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import cn.toside.music.mobile.MainActivity;
 import cn.toside.music.mobile.R;
@@ -30,7 +33,16 @@ public class HHMusicMediaBrowserService extends MediaBrowserServiceCompat {
   private static final String ROOT_ID = "hh_music_voice_root";
   private static final String SEARCH_ID = "hh_music_voice_search";
   private static final String SESSION_TAG = "HHMusicMediaSession";
+  private static HHMusicMediaBrowserService instance;
+  private final Handler mainHandler = new Handler(Looper.getMainLooper());
+  private final AtomicBoolean active = new AtomicBoolean(false);
   private MediaSessionCompat mediaSession;
+  private String currentTitle = "";
+  private String currentArtist = "";
+  private String currentAlbum = "";
+  private long currentDuration = 0L;
+  private long currentPosition = 0L;
+  private boolean playing = false;
 
   @Override
   public void onCreate() {
@@ -100,6 +112,8 @@ public class HHMusicMediaBrowserService extends MediaBrowserServiceCompat {
     });
     setSessionToken(mediaSession.getSessionToken());
     mediaSession.setActive(true);
+    instance = this;
+    active.set(true);
   }
 
   @Nullable
@@ -152,8 +166,71 @@ public class HHMusicMediaBrowserService extends MediaBrowserServiceCompat {
     }
   }
 
+
+  /** Called from JS when the real TrackPlayer session metadata/state changes. */
+  public static void updateFromJs(
+    String title,
+    String artist,
+    String album,
+    long durationMs,
+    long positionMs,
+    boolean isPlaying,
+    long playbackState
+  ) {
+    HHMusicMediaBrowserService service = instance;
+    if (service == null) return;
+    service.mainHandler.post(() -> service.applyState(title, artist, album, durationMs, positionMs, isPlaying, playbackState));
+  }
+
+  private void applyState(
+    String title,
+    String artist,
+    String album,
+    long durationMs,
+    long positionMs,
+    boolean isPlaying,
+    long playbackState
+  ) {
+    if (mediaSession == null) return;
+    currentTitle = title == null ? "" : title;
+    currentArtist = artist == null ? "" : artist;
+    currentAlbum = album == null ? "" : album;
+    currentDuration = Math.max(0L, durationMs);
+    currentPosition = Math.max(0L, positionMs);
+    playing = isPlaying;
+    MediaMetadataCompat.Builder metadata = new MediaMetadataCompat.Builder()
+      .putString(MediaMetadataCompat.METADATA_KEY_TITLE, currentTitle.isEmpty() ? getString(R.string.voice_source_name) : currentTitle)
+      .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, currentArtist)
+      .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, currentAlbum)
+      .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, Math.max(0L, currentDuration));
+    mediaSession.setMetadata(metadata.build());
+    int state = playing ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED;
+    if (playbackState >= 0) {
+      if (playbackState == 0) state = PlaybackStateCompat.STATE_NONE;
+      else if (playbackState == 1) state = PlaybackStateCompat.STATE_STOPPED;
+      else if (playbackState == 2) state = PlaybackStateCompat.STATE_PAUSED;
+      else if (playbackState == 3) state = PlaybackStateCompat.STATE_PLAYING;
+      else if (playbackState == 6) state = PlaybackStateCompat.STATE_BUFFERING;
+    }
+    PlaybackStateCompat.Builder playback = new PlaybackStateCompat.Builder()
+      .setActions(
+        PlaybackStateCompat.ACTION_PLAY |
+        PlaybackStateCompat.ACTION_PAUSE |
+        PlaybackStateCompat.ACTION_PLAY_PAUSE |
+        PlaybackStateCompat.ACTION_SKIP_TO_NEXT |
+        PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS |
+        PlaybackStateCompat.ACTION_STOP |
+        PlaybackStateCompat.ACTION_SEEK_TO
+      )
+      .setState(state, currentPosition, 1.0f);
+    mediaSession.setPlaybackState(playback.build());
+    mediaSession.setActive(active.get());
+  }
+
   @Override
   public void onDestroy() {
+    if (instance == this) instance = null;
+    active.set(false);
     if (mediaSession != null) {
       mediaSession.setActive(false);
       mediaSession.release();

@@ -23,11 +23,14 @@ export interface TVTabPanelProps {
   /** 当作为嵌入 Tab 时，由宿主传入待执行的远程搜歌关键词（仅 Search 使用） */
   pendingSearchKeyword?: string | null
   onPendingSearchKeywordConsumed?: () => void
+  pendingVoicePlay?: boolean
+  onPendingVoicePlayConsumed?: () => void
 }
 
 export interface TVMainTabRequestOptions {
   focusContent?: boolean
   searchKeyword?: string
+  voicePlay?: boolean
 }
 
 interface TVMainTabHost {

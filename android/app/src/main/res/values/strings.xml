@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">婳婳音乐</string>
     <string name="voice_source_name">画画音乐</string>
+    <string name="xiaoai_bridge_description">自动把超级小爱的点歌与搜索请求转发到婳婳音乐</string>
 </resources>

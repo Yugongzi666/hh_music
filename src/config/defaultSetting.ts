@@ -11,6 +11,8 @@ const defaultSetting: LX.AppSetting = {
   'tv.showPlayerSource': true,
   'tv.fullscreenLyricSize': 'standard',
   'tv.backgroundPlay': false,
+  'tv.xiaoaiBridge': true,
+  'tv.xiaoaiAutoPlay': true,
   'tv.showTouchBackButton': false,
   'tv.searchSystemIme': false,
   'tv.rememberLastSource': true,

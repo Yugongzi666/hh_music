@@ -136,6 +136,7 @@ function TVHome({ componentId }: { componentId: string }) {
   activeTabRef.current = activeTab
 
   const [pendingSearchKeyword, setPendingSearchKeyword] = useState<string | null>(null)
+  const [pendingVoicePlay, setPendingVoicePlay] = useState(false)
   const [contentPrimaryHandle, setContentPrimaryHandle] = useState<number | undefined>(undefined)
 
   const tabRefsMap = useRef<Record<string, FocusNode>>({})
@@ -255,6 +256,9 @@ function TVHome({ componentId }: { componentId: string }) {
     if (options?.searchKeyword) {
       setPendingSearchKeyword(options.searchKeyword)
     }
+    if (options?.voicePlay) {
+      setPendingVoicePlay(true)
+    }
     if (nextTab === activeTabRef.current) {
       if (focusContent) {
         pendingFocusContentRef.current = true
@@ -286,7 +290,9 @@ function TVHome({ componentId }: { componentId: string }) {
     debugLog(`语音命令: action=${event.action} query=${keyword || '(empty)'} raw=${event.rawAction}`)
     switch (event.action) {
       case 'search':
-      case 'openSearch': {
+      case 'openSearch':
+      case 'voicePlay': {
+        const autoPlay = event.action === 'voicePlay' && Boolean(settingState.setting['tv.xiaoaiAutoPlay'])
         if (isTVSearchScreenActive()) {
           if (keyword) global.app_event.tvLanSearch(keyword)
           return
@@ -294,11 +300,13 @@ function TVHome({ componentId }: { componentId: string }) {
         if (requestTVMainTab('search', {
           focusContent: true,
           ...(keyword ? { searchKeyword: keyword } : {}),
+          ...(autoPlay ? { voicePlay: true } : {}),
         })) {
           if (keyword) showTVToast(`语音搜索：${keyword}`)
           return
         }
         pushTVSearchScreen(componentId, keyword || undefined)
+        if (autoPlay) setPendingVoicePlay(true)
         return
       }
       case 'play':
@@ -936,6 +944,9 @@ function TVHome({ componentId }: { componentId: string }) {
   const handlePendingSearchConsumed = useCallback(() => {
     setPendingSearchKeyword(null)
   }, [])
+  const handlePendingVoicePlayConsumed = useCallback(() => {
+    setPendingVoicePlay(false)
+  }, [])
 
   const risingBoardMeta = topRisingBoard ? boardMetas[String(topRisingBoard.bangid)] : undefined
   const quickRefsBySlot = useMemo(
@@ -1489,6 +1500,8 @@ function TVHome({ componentId }: { componentId: string }) {
             onRegisterScrollTop={handleRegisterScrollTop}
             pendingSearchKeyword={pendingSearchKeyword}
             onPendingSearchKeywordConsumed={handlePendingSearchConsumed}
+            pendingVoicePlay={pendingVoicePlay}
+            onPendingVoicePlayConsumed={handlePendingVoicePlayConsumed}
           />
         ) : null}
 

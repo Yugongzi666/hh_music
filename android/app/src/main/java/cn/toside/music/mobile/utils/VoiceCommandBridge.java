@@ -53,7 +53,22 @@ public final class VoiceCommandBridge {
       String scheme = data.getScheme();
       if ("hhmusic".equalsIgnoreCase(scheme) || "lxmusic".equalsIgnoreCase(scheme)) {
         String host = data.getHost();
-        if ("search".equalsIgnoreCase(host)) {
+        if ("voice".equalsIgnoreCase(host)) {
+          query = firstNonEmpty(
+            data.getQueryParameter("q"),
+            data.getQueryParameter("query"),
+            data.getQueryParameter("keyword"),
+            query
+          );
+          String voicePath = data.getPath() == null ? "" : data.getPath().toLowerCase(Locale.ROOT);
+          if (voicePath.contains("play")) {
+            explicitCommand = TextUtils.isEmpty(query) ? "openSearch" : "voicePlay";
+          } else if (voicePath.contains("command")) {
+            explicitCommand = firstNonEmpty(data.getQueryParameter("action"), data.getQueryParameter("command"), explicitCommand);
+          } else {
+            explicitCommand = TextUtils.isEmpty(query) ? "openSearch" : "search";
+          }
+        } else if ("search".equalsIgnoreCase(host)) {
           query = firstNonEmpty(
             data.getQueryParameter("q"),
             data.getQueryParameter("query"),
@@ -128,6 +143,9 @@ public final class VoiceCommandBridge {
       case "search_play":
       case "searchplay":
         return "search";
+      case "voice_play":
+      case "voiceplay":
+        return TextUtils.isEmpty(query) ? "openSearch" : "voicePlay";
       case "play":
         return TextUtils.isEmpty(query) ? "play" : "search";
       case "pause":

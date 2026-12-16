@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, type ComponentRef } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react'
 import { ScrollView, View, findNodeHandle, type TextStyle, type ViewStyle } from 'react-native'
 import TVAppleScaffold from '@/components/TV/TVAppleScaffold'
 import TVTopTabs from '@/components/TV/TVTopTabs'
@@ -22,7 +22,7 @@ import { pushTVPlayerScreen } from '@/navigation/navigation'
 import { useTVFocusRefresh } from '@/components/TV/useTVFocusRefresh'
 import { useTVNavigationBack } from '@/utils/hooks/useTVNavigationBack'
 import { useTVRemoteActions } from '@/utils/hooks/useTVRemoteActions'
-import { debugLog, syncBootSplashPrefs } from '@/utils/nativeModules/utils'
+import { debugLog, isXiaoAiAccessibilityEnabled, openXiaoAiAccessibilitySettings, syncBootSplashPrefs } from '@/utils/nativeModules/utils'
 import { createTVTabs } from './utils'
 import { tvText } from './labels'
 import type { TVTabPanelProps } from './tvTabShell'
@@ -146,6 +146,8 @@ function TVPreferences({
   const musicInfo = usePlayerMusicInfo()
   const showPlayerSource = useSettingValue('tv.showPlayerSource')
   const backgroundPlay = useSettingValue('tv.backgroundPlay')
+  const xiaoaiBridge = useSettingValue('tv.xiaoaiBridge')
+  const xiaoaiAutoPlay = useSettingValue('tv.xiaoaiAutoPlay')
   const showHomeQuickCards = useSettingValue('tv.showHomeQuickCards')
   const rawHomeQuickSlots = useSettingValue('tv.homeQuickSlots')
   const homeQuickSlots = useMemo(() => resolveTVHomeQuickSlots(rawHomeQuickSlots), [rawHomeQuickSlots])
@@ -155,16 +157,31 @@ function TVPreferences({
   const autoCheckUpdate = useSettingValue('tv.autoCheckUpdate')
   const startupTab = resolveTVStartupTab(useSettingValue('tv.startupTab'))
   const fullscreenLyricSize = resolveTVFullscreenLyricSize(useSettingValue('tv.fullscreenLyricSize'))
+  const [xiaoaiAccessibilityEnabled, setXiaoaiAccessibilityEnabled] = useState(false)
 
   const switchValues: Record<BooleanPreferenceKey, boolean> = useMemo(() => ({
     'tv.showPlayerSource': showPlayerSource,
     'tv.backgroundPlay': backgroundPlay,
+    'tv.xiaoaiBridge': xiaoaiBridge,
+    'tv.xiaoaiAutoPlay': xiaoaiAutoPlay,
     'tv.showHomeQuickCards': showHomeQuickCards,
     'tv.showTouchBackButton': showTouchBackButton,
     'tv.searchSystemIme': searchSystemIme,
     'tv.rememberLastSource': rememberLastSource,
     'tv.autoCheckUpdate': autoCheckUpdate,
-  }), [showPlayerSource, backgroundPlay, showHomeQuickCards, showTouchBackButton, searchSystemIme, rememberLastSource, autoCheckUpdate])
+  }), [showPlayerSource, backgroundPlay, xiaoaiBridge, xiaoaiAutoPlay, showHomeQuickCards, showTouchBackButton, searchSystemIme, rememberLastSource, autoCheckUpdate])
+
+  useEffect(() => {
+    let disposed = false
+    const refresh = () => {
+      void isXiaoAiAccessibilityEnabled().then(enabled => {
+        if (!disposed) setXiaoaiAccessibilityEnabled(enabled)
+      })
+    }
+    refresh()
+    const timer = setInterval(refresh, 2500)
+    return () => { disposed = true; clearInterval(timer) }
+  }, [])
 
   const visibleGroups = useMemo(
     () => TV_PREFERENCE_GROUPS.map(group => ({
@@ -282,7 +299,11 @@ function TVPreferences({
     if (item.key === 'tv.showHomeQuickCards') {
       showTVToast(next ? '已开启首页快捷入口卡片' : '已隐藏首页快捷入口卡片')
     }
-  }, [])
+    if (item.key === 'tv.xiaoaiBridge' && next) {
+      showTVToast(xiaoaiAccessibilityEnabled ? '小爱桥接已开启' : '请打开无障碍设置并启用婳婳音乐', { tone: xiaoaiAccessibilityEnabled ? 'success' : 'default' })
+      if (!xiaoaiAccessibilityEnabled) openXiaoAiAccessibilitySettings()
+    }
+  }, [xiaoaiAccessibilityEnabled])
 
   const handleOpenQuickSlotPicker = useCallback((slotIndex: number) => {
     const currentId = homeQuickSlots[slotIndex]
@@ -777,6 +798,44 @@ function TVPreferences({
                         }
                       }}
                     >
+                      {item.key === 'tv.xiaoaiBridge' ? (
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                          <View style={{ flex: 1 }}>
+                            <PreferenceSwitchRow
+                              groupId={group.id}
+                              item={{
+                                ...item,
+                                onLabel: xiaoaiAccessibilityEnabled ? '无障碍已启用' : '无障碍未启用',
+                                offLabel: '已关闭',
+                              }}
+                              enabled={switchValues[item.key]}
+                              palette={palette}
+                              onToggle={handleToggle}
+                              onFocusRow={scrollToItem}
+                              bindRef={getItemRefCallback(item.key)}
+                              nextFocusUp={isFirst ? (getActiveTabHandle() ?? undefined) : (getItemHandle(prevKey) ?? undefined)}
+                              nextFocusDown={getItemHandle(nextKey) ?? selfHandle}
+                              nextFocusLeft={selfHandle}
+                              nextFocusRight={selfHandle}
+                            />
+                          </View>
+                          <Focusable
+                            style={[styles.row, styles.accessibilityBtn, { backgroundColor: palette.cardBg, borderColor: palette.border }]}
+                            focusStyle={{ backgroundColor: palette.focusSurfaceBg, borderColor: palette.focusSurfaceBorder }}
+                            onPress={() => { openXiaoAiAccessibilitySettings() }}
+                            nextFocusUp={isFirst ? (getActiveTabHandle() ?? undefined) : (getItemHandle(prevKey) ?? undefined)}
+                            nextFocusDown={getItemHandle(nextKey) ?? selfHandle}
+                            nextFocusLeft={getItemHandle(item.key) ?? selfHandle}
+                            nextFocusRight={selfHandle}
+                          >
+                            {focused => (
+                              <TVText variant="caption" color={focused ? palette.focusSurfaceText : palette.accentText} style={{ fontWeight: '800' }}>
+                                打开无障碍设置
+                              </TVText>
+                            )}
+                          </Focusable>
+                        </View>
+                      ) : (
                       <PreferenceSwitchRow
                         groupId={group.id}
                         item={item}
@@ -790,6 +849,7 @@ function TVPreferences({
                         nextFocusLeft={selfHandle}
                         nextFocusRight={selfHandle}
                       />
+                      )}
                     </View>
                   )
                 })}
@@ -829,6 +889,13 @@ const styles: Record<string, ViewStyle | TextStyle> = {
   groupHead: { marginBottom: tvSize(16), gap: tvSize(4) },
   groupTitle: { fontSize: tvFont(24) },
   groupList: { gap: tvSize(12) },
+  accessibilityBtn: {
+    minHeight: 56,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

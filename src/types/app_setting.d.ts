@@ -57,6 +57,16 @@ declare global {
       'tv.backgroundPlay': boolean
 
       /**
+       * 是否启用超级小爱无障碍桥接（仅在电视端生效）
+       */
+      'tv.xiaoaiBridge': boolean
+
+      /**
+       * 小爱点歌桥接捕获后是否自动播放首条结果
+       */
+      'tv.xiaoaiAutoPlay': boolean
+
+      /**
        * TV 冷启动是否播放《声波折叠 · 光影归位》原生 60fps 深/浅双主题开机动画（纯视觉静音）
        */
       'tv.bootAnimation': boolean

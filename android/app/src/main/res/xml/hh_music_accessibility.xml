@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+    android:packageNames="com.xiaomi.voicecontrol,com.mitv.tvhome,com.kugou.android,com.tencent.qqmusic,com.netease.cloudmusic,com.netease.cloudmusic.tv"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:notificationTimeout="120"
+    android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/xiaoai_bridge_description"
+    android:settingsActivity="cn.toside.music.mobile.MainActivity" />

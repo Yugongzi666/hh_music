@@ -72,6 +72,8 @@ export type TVPreferenceKey =
   | 'tv.fullscreenLyricSize'
   | 'tv.showPlayerSource'
   | 'tv.backgroundPlay'
+  | 'tv.xiaoaiBridge'
+  | 'tv.xiaoaiAutoPlay'
   | 'tv.showHomeQuickCards'
   | 'tv.homeQuickSlots'
   | 'tv.showTouchBackButton'
@@ -123,6 +125,16 @@ export const TV_PREFERENCE_GROUPS: TVPreferenceGroup[] = [
         key: 'tv.backgroundPlay',
         title: '后台继续播放',
         desc: '开启后按 Home 键回到电视桌面仍保持音乐播放；关闭则切后台自动暂停',
+      },
+      {
+        key: 'tv.xiaoaiBridge',
+        title: '超级小爱无障碍桥接',
+        desc: '开启后婳婳音乐可捕获超级小爱的点歌/搜索内容，并在本机转交婳婳音乐播放；需要在系统设置中启用婳婳音乐无障碍服务',
+      },
+      {
+        key: 'tv.xiaoaiAutoPlay',
+        title: '小爱点歌自动播放首条',
+        desc: '通过超级小爱点歌时，搜索完成后自动把第一条结果加入试听列表并开始播放；关闭时只打开搜索结果',
       },
     ],
   },

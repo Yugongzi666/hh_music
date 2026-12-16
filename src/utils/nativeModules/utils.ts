@@ -27,6 +27,7 @@ export interface TVRemoteEvent {
 export type TVVoiceCommandAction =
   | 'search'
   | 'openSearch'
+  | 'voicePlay'
   | 'play'
   | 'pause'
   | 'toggle'
@@ -251,4 +252,49 @@ export const onLanSourceEvent = (handler: (event: { action: string, payload: str
   return () => {
     eventListener.remove()
   }
+}
+
+
+export const openXiaoAiAccessibilitySettings = () => {
+  try { UtilsModule.openXiaoAiAccessibilitySettings() } catch { /* native module unavailable */ }
+}
+
+export const isXiaoAiAccessibilityEnabled = async(): Promise<boolean> => {
+  try { return Boolean(await UtilsModule.isXiaoAiAccessibilityEnabled()) } catch { return false }
+}
+
+export const onXiaoAiBridgeStatus = (handler: (status: string) => void): (() => void) => {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    const emitter = new NativeEventEmitter(UtilsModule)
+    const listener = emitter.addListener('xiaoai-bridge-status', (event: { status?: string }) => {
+      handler(event.status ?? '')
+    })
+    return () => { listener.remove() }
+  } catch {
+    return () => { }
+  }
+}
+
+
+export const updateMediaBrowserState = (payload: {
+  title?: string
+  artist?: string
+  album?: string
+  duration?: number
+  position?: number
+  isPlaying?: boolean
+  playbackState?: number
+}) => {
+  try {
+    UtilsModule.updateMediaBrowserState(
+      payload.title ?? '',
+      payload.artist ?? '',
+      payload.album ?? '',
+      payload.duration ?? 0,
+      payload.position ?? 0,
+      Boolean(payload.isPlaying),
+      payload.playbackState ?? -1
+    )
+  } catch { /* native module unavailable */ }
 }

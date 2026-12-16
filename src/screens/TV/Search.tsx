@@ -103,6 +103,8 @@ function TVSearch({
   onRegisterScrollTop,
   pendingSearchKeyword,
   onPendingSearchKeywordConsumed,
+  pendingVoicePlay,
+  onPendingVoicePlayConsumed,
 }: TVTabPanelProps & { initialKeyword?: string }) {
   const palette = useTVTheme()
   const musicInfo = usePlayerMusicInfo()
@@ -983,7 +985,7 @@ function TVSearch({
   // 搜索请求序号守卫：上游对「已被新搜索取代」的请求返回空数组，
   // 慢的旧请求晚到会把新关键词的结果整表清掉（搜 A 慢、改搜 B 先回时必现）
   const searchSeqRef = useRef(0)
-  const handleSearch = async(targetPage = 1, keywordOverride?: string, sourceOverride?: typeof source) => {
+  const handleSearch = async(targetPage = 1, keywordOverride?: string, sourceOverride?: typeof source, autoPlayFirst = false) => {
     releaseImePassthrough()
     inputRef.current?.blur()
     let keyword = (keywordOverride ?? text).trim()
@@ -1047,6 +1049,25 @@ function TVSearch({
       }
       setResults(nextList)
       syncPageInfo(activeSource)
+      if (targetPage === 1 && autoPlayFirst && nextList.length > 0) {
+        const first = nextList[0]
+        setTimeout(() => {
+          if (!mountedRef.current) return
+          void (async() => {
+            const currentList = await getListMusics(LIST_IDS.TEMP)
+            let playIndex = currentList.findIndex(m => m.id === first.id)
+            if (playIndex < 0) {
+              await setTempList(`voice_autoplay__${Date.now()}`, [...currentList, first] as LX.Music.MusicInfoOnline[])
+              playIndex = currentList.length
+            }
+            await playList(LIST_IDS.TEMP, playIndex)
+            if (mountedRef.current) {
+              pushTVPlayerScreen(componentId)
+              showTVToast(`小爱点歌：${first.name}`, { tone: 'success' })
+            }
+          })()
+        }, 120)
+      }
       if (targetPage === 1) {
         pendingLoadMoreTargetRef.current = null
         if (searchModeRef.current === 'song') {
@@ -1403,12 +1424,13 @@ function TVSearch({
   const handleSearchRef = useRef(handleSearch)
   handleSearchRef.current = handleSearch
   const initialSearchDoneRef = useRef(false)
+  const pendingVoicePlayRef = useRef(false)
   useEffect(() => {
     const cleaned = initialKeyword?.trim()
     if (!cleaned || initialSearchDoneRef.current) return
     initialSearchDoneRef.current = true
     setText(cleaned)
-    void handleSearchRef.current(1, cleaned)
+    void handleSearchRef.current(1, cleaned, undefined, pendingVoicePlayRef.current)
   }, [initialKeyword])
 
   useEffect(() => {
@@ -1419,8 +1441,10 @@ function TVSearch({
     inputRef.current?.blur()
     handleCloseQr()
     setText(cleaned)
-    void handleSearchRef.current(1, cleaned)
-  }, [handleCloseQr, onPendingSearchKeywordConsumed, pendingSearchKeyword, releaseImePassthrough])
+    const shouldPlay = Boolean(pendingVoicePlay)
+    onPendingVoicePlayConsumed?.()
+    void handleSearchRef.current(1, cleaned, undefined, shouldPlay)
+  }, [handleCloseQr, onPendingSearchKeywordConsumed, onPendingVoicePlayConsumed, pendingSearchKeyword, pendingVoicePlay, releaseImePassthrough])
 
   useEffect(() => {
     const onRemoteSearch = (keyword: string) => {

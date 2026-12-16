@@ -698,5 +698,55 @@ public class UtilsModule extends ReactContextBaseJavaModule {
     }
     return "0.0.0.0";
   }
+  @ReactMethod
+  public void openXiaoAiAccessibilitySettings() {
+    try {
+      Intent intent = new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS);
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      reactContext.startActivity(intent);
+    } catch (Exception ignored) {
+      try {
+        Intent intent = new Intent(android.provider.Settings.ACTION_SETTINGS);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        reactContext.startActivity(intent);
+      } catch (Exception ignored2) { }
+    }
+  }
+
+  @ReactMethod
+  public void isXiaoAiAccessibilityEnabled(Promise promise) {
+    try {
+      android.content.ContentResolver resolver = reactContext.getContentResolver();
+      String enabled = android.provider.Settings.Secure.getString(
+        resolver, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+      );
+      String own = reactContext.getPackageName() + "/" + XiaoAiAccessibilityService.class.getName();
+      promise.resolve(enabled != null && enabled.contains(own));
+    } catch (Exception e) {
+      promise.resolve(false);
+    }
+  }
+
+  @ReactMethod
+  public void updateMediaBrowserState(
+    String title,
+    String artist,
+    String album,
+    double durationMs,
+    double positionMs,
+    boolean isPlaying,
+    int playbackState
+  ) {
+    HHMusicMediaBrowserService.updateFromJs(
+      title,
+      artist,
+      album,
+      (long) durationMs,
+      (long) positionMs,
+      isPlaying,
+      playbackState
+    );
+  }
+
 }
 
