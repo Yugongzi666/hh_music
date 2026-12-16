@@ -1051,19 +1051,26 @@ function TVSearch({
       syncPageInfo(activeSource)
       if (targetPage === 1 && autoPlayFirst && nextList.length > 0) {
         const first = nextList[0]
+        const autoPlaySeq = seq
+        debugLog(`[语音] 自动播放首条: ${first.name}`)
         setTimeout(() => {
-          if (!mountedRef.current) return
+          if (!mountedRef.current || autoPlaySeq !== searchSeqRef.current) return
           void (async() => {
-            const currentList = await getListMusics(LIST_IDS.TEMP)
-            let playIndex = currentList.findIndex(m => m.id === first.id)
-            if (playIndex < 0) {
-              await setTempList(`voice_autoplay__${Date.now()}`, [...currentList, first] as LX.Music.MusicInfoOnline[])
-              playIndex = currentList.length
-            }
-            await playList(LIST_IDS.TEMP, playIndex)
-            if (mountedRef.current) {
-              pushTVPlayerScreen(componentId)
-              showTVToast(`小爱点歌：${first.name}`, { tone: 'success' })
+            try {
+              const currentList = await getListMusics(LIST_IDS.TEMP)
+              let playIndex = currentList.findIndex(m => m.id === first.id)
+              if (playIndex < 0) {
+                await setTempList(`voice_autoplay__${Date.now()}`, [...currentList, first] as LX.Music.MusicInfoOnline[])
+                playIndex = currentList.length
+              }
+              await playList(LIST_IDS.TEMP, playIndex)
+              if (mountedRef.current) {
+                pushTVPlayerScreen(componentId)
+                showTVToast(`小爱点歌：${first.name}`, { tone: 'success' })
+                debugLog(`[语音] 已发起播放: ${first.name}`)
+              }
+            } catch (err: unknown) {
+              debugLog(`[语音] 自动播放失败: ${err instanceof Error ? err.message : String(err)}`)
             }
           })()
         }, 120)
@@ -1441,7 +1448,9 @@ function TVSearch({
     inputRef.current?.blur()
     handleCloseQr()
     setText(cleaned)
-    const shouldPlay = Boolean(pendingVoicePlay)
+    const globalAutoPlay = Boolean(global.lx.hhVoiceAutoPlayPending)
+    global.lx.hhVoiceAutoPlayPending = false
+    const shouldPlay = Boolean(pendingVoicePlay) || globalAutoPlay
     onPendingVoicePlayConsumed?.()
     void handleSearchRef.current(1, cleaned, undefined, shouldPlay)
   }, [handleCloseQr, onPendingSearchKeywordConsumed, onPendingVoicePlayConsumed, pendingSearchKeyword, pendingVoicePlay, releaseImePassthrough])

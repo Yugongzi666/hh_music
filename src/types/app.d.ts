@@ -33,6 +33,7 @@ interface GlobalData {
   isEnableSyncLog: boolean
   isEnableUserApiLog: boolean
   playerTrackId: string
+  hhVoiceAutoPlayPending?: boolean
 
   qualityList: LX.QualityList
   apis: Partial<LX.UserApi.UserApiSources>

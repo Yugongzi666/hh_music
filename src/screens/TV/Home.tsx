@@ -293,6 +293,9 @@ function TVHome({ componentId }: { componentId: string }) {
       case 'openSearch':
       case 'voicePlay': {
         const autoPlay = event.action === 'voicePlay' && Boolean(settingState.setting['tv.xiaoaiAutoPlay'])
+        if (event.action === 'voicePlay') {
+          global.lx.hhVoiceAutoPlayPending = autoPlay
+        }
         if (isTVSearchScreenActive()) {
           if (keyword) global.app_event.tvLanSearch(keyword)
           return
