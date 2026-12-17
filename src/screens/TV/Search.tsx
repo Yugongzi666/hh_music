@@ -38,6 +38,7 @@ import {
 import { playList } from '@/core/player/player'
 import { clearTVSearchHistory, loadTVSearchHistory, recordTVSearchHistory, removeTVSearchHistory } from '@/core/tvSearchHistory'
 import { useSettingValue } from '@/store/setting/hook'
+import { similar } from '@/utils/common'
 import { startTvLanSession } from '@/core/tvLan'
 import { debugLog, generateQRCodeBase64, onImeExit, onTVRemoteEvent, setImePassthrough } from '@/utils/nativeModules/utils'
 import { useTVFocusRef } from '@/components/TV/useTVFocusRef'
@@ -78,6 +79,89 @@ type TVTextInputProps = TextInputProps & {
 
 const TVTextInput = TextInput as React.ComponentType<TVTextInputProps & { ref?: React.Ref<ComponentRef<typeof TextInput>> }>
 const RESULT_ITEM_SIZE = tvSize(78)
+
+type VoiceIntent = { title: string, artist: string, raw: string }
+
+const normalizeVoiceText = (value: string) => value
+  .toLowerCase()
+  .replace(/[\s\p{P}\p{S}]+/gu, '')
+
+const parseVoiceIntent = (raw: string): VoiceIntent => {
+  const text = raw.trim()
+  const cleaned = text
+    .replace(/^(小爱同学|小爱)[,，:：\s]*/u, '')
+    .replace(/^(请|帮我|给我|我想听|想听|我要听|播放|搜索|搜一下|搜搜|找一下|找找|来一首|点一首|点播)[,，:：\s]*/u, '')
+    .replace(/(这首歌|的歌曲|的音乐|吧|好吗|谢谢|一下)$/u, '')
+    .trim()
+  // “歌手+的+歌名”是最常见的小爱点歌表达，例如“周杰伦的晴天”。
+  const byDe = cleaned.match(/^(.+?)[的]\s*(.+)$/u)
+  if (byDe) {
+    const left = byDe[1].trim()
+    const right = byDe[2].trim()
+    if (left && right && left.length <= 20 && right.length <= 60) {
+      return { title: right, artist: left, raw: text }
+    }
+  }
+  // “播放晴天 周杰伦”/“晴天 周杰伦”
+  const parts = cleaned.split(/[\s,，|/]+/u).filter(Boolean)
+  if (parts.length >= 2) {
+    const last = parts[parts.length - 1]
+    const first = parts.slice(0, -1).join(' ')
+    if (last.length <= 16 && first.length <= 60) return { title: first, artist: last, raw: text }
+  }
+  return { title: cleaned, artist: '', raw: text }
+}
+
+const scoreSearchResult = (item: LX.Music.MusicInfoOnline, intent: VoiceIntent) => {
+  const name = normalizeVoiceText(item.name || '')
+  const singer = normalizeVoiceText(item.singer || '')
+  const title = normalizeVoiceText(intent.title)
+  const artist = normalizeVoiceText(intent.artist)
+  let score = 0
+  if (title) {
+    if (name === title) score += 160
+    else if (name.includes(title)) score += 100
+    else if (title.includes(name)) score += 55
+    else if (name.length && title.length) score += Math.round(similar(name, title) * 55)
+  }
+  if (artist) {
+    if (singer === artist) score += 130
+    else if (singer.includes(artist) || artist.includes(singer)) score += 95
+    else if (singer.length && artist.length) score += Math.round(similar(singer, artist) * 45)
+  }
+  // 对明确歌手/歌名的匹配做降权，避免翻唱、伴奏和错误版本排在前面。
+  if (/伴奏|翻唱|cover|live|现场|remix|dj|铃声|片段|试听/iu.test(`${item.name} ${item.singer}`)) score -= 35
+  return score
+}
+
+const pickVoiceResult = (list: LX.Music.MusicInfoOnline[], intent: VoiceIntent) => {
+  if (!list.length) return null
+  const ranked = list.map((item, index) => ({ item, index, score: scoreSearchResult(item, intent) }))
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+  const best = ranked[0]
+  const score = best.score
+  const hasArtist = Boolean(intent.artist)
+  const hasTitle = Boolean(intent.title)
+  debugLog(`[语音] 匹配评分: best=${best.item.name}/${best.item.singer} score=${score} candidates=${ranked.slice(0, 3).map(x => `${x.item.name}/${x.item.singer}:${x.score}`).join(' | ')}`)
+  // 仅当存在明确的标题或歌手命中时才自动播放；低置信度返回 null，让用户手动选择。
+  const titleOk = hasTitle && titleMatches(best.item.name, intent.title)
+  const artistOk = !hasArtist || artistMatches(best.item.singer, intent.artist)
+  // 明确歌手时必须歌手匹配；例如“周杰伦的晴天”不能播成“赵本山版”。
+  const confident = Boolean(titleOk && artistOk)
+  return confident ? best.item : null
+}
+
+const titleMatches = (name: string, title: string) => {
+  const n = normalizeVoiceText(name)
+  const t = normalizeVoiceText(title)
+  return Boolean(n && t && (n === t || n.includes(t) || t.includes(n) || similar(n, t) > 0.62))
+}
+
+const artistMatches = (singer: string, artist: string) => {
+  const s = normalizeVoiceText(singer)
+  const a = normalizeVoiceText(artist)
+  return Boolean(s && a && (s === a || s.includes(a) || a.includes(s) || similar(s, a) > 0.55))
+}
 const SINGER_ITEM_SIZE = tvSize(88)
 const hotWords = ['\u5468\u6770\u4f26', '\u6797\u4fca\u6770', '\u9648\u5955\u8fc5']
 
@@ -1050,30 +1134,36 @@ function TVSearch({
       setResults(nextList)
       syncPageInfo(activeSource)
       if (targetPage === 1 && autoPlayFirst && nextList.length > 0) {
-        const first = nextList[0]
-        const autoPlaySeq = seq
-        debugLog(`[语音] 自动播放首条: ${first.name}`)
-        setTimeout(() => {
-          if (!mountedRef.current || autoPlaySeq !== searchSeqRef.current) return
-          void (async() => {
-            try {
-              const currentList = await getListMusics(LIST_IDS.TEMP)
-              let playIndex = currentList.findIndex(m => m.id === first.id)
-              if (playIndex < 0) {
-                await setTempList(`voice_autoplay__${Date.now()}`, [...currentList, first] as LX.Music.MusicInfoOnline[])
-                playIndex = currentList.length
+        const intent = parseVoiceIntent(keywordOverride ?? keyword)
+        const first = pickVoiceResult(nextList, intent)
+        if (!first) {
+          debugLog(`[语音] 低置信度结果，不自动播放: raw=${intent.raw} title=${intent.title} artist=${intent.artist}`)
+          showTVToast('未找到高置信度匹配，请手动选择结果', { tone: 'default' })
+        } else {
+          const autoPlaySeq = seq
+          debugLog(`[语音] 自动播放匹配: raw=${intent.raw} title=${intent.title} artist=${intent.artist} selected=${first.name}/${first.singer}`)
+          setTimeout(() => {
+            if (!mountedRef.current || autoPlaySeq !== searchSeqRef.current) return
+            void (async() => {
+              try {
+                const currentList = await getListMusics(LIST_IDS.TEMP)
+                let playIndex = currentList.findIndex(m => m.id === first.id)
+                if (playIndex < 0) {
+                  await setTempList(`voice_autoplay__${Date.now()}`, [...currentList, first] as LX.Music.MusicInfoOnline[])
+                  playIndex = currentList.length
+                }
+                await playList(LIST_IDS.TEMP, playIndex)
+                if (mountedRef.current) {
+                  pushTVPlayerScreen(componentId)
+                  showTVToast(`小爱点歌：${first.name} - ${first.singer}`, { tone: 'success' })
+                  debugLog(`[语音] 已发起播放: ${first.name}/${first.singer}`)
+                }
+              } catch (err: unknown) {
+                debugLog(`[语音] 自动播放失败: ${err instanceof Error ? err.message : String(err)}`)
               }
-              await playList(LIST_IDS.TEMP, playIndex)
-              if (mountedRef.current) {
-                pushTVPlayerScreen(componentId)
-                showTVToast(`小爱点歌：${first.name}`, { tone: 'success' })
-                debugLog(`[语音] 已发起播放: ${first.name}`)
-              }
-            } catch (err: unknown) {
-              debugLog(`[语音] 自动播放失败: ${err instanceof Error ? err.message : String(err)}`)
-            }
-          })()
-        }, 120)
+            })()
+          }, 120)
+        }
       }
       if (targetPage === 1) {
         pendingLoadMoreTargetRef.current = null

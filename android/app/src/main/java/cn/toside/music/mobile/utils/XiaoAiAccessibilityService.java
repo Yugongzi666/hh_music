@@ -38,6 +38,7 @@ public class XiaoAiAccessibilityService extends AccessibilityService {
   private final List<String> voiceTexts = new ArrayList<>();
   private final List<String> playerTexts = new ArrayList<>();
   private long voiceTimestamp = 0L;
+  private String rawVoiceQuery = "";
   private long lastQueryTimestamp = 0L;
   private String lastQuery = "";
   private long lastBridgeAt = 0L;
@@ -136,9 +137,17 @@ public class XiaoAiAccessibilityService extends AccessibilityService {
       // 媒体控制走 MediaSession/TrackPlayer，不覆盖为搜索 query。
       return;
     }
+    // 只保留像语音点歌/搜索意图的文本，过滤音量、时间、状态提示等系统 UI 文案。
+    boolean looksLikeRequest = value.contains("播放") || value.contains("我想听") || value.contains("想听")
+      || value.contains("搜索") || value.contains("搜一下") || value.contains("查一下")
+      || value.contains("点歌") || value.contains("来一首") || value.contains("放一首")
+      || value.contains("的歌") || value.contains("的");
+    if (!looksLikeRequest) return;
     if (!voiceTexts.contains(value)) voiceTexts.add(value);
     while (voiceTexts.size() > 8) voiceTexts.remove(0);
+    rawVoiceQuery = value;
     voiceTimestamp = SystemClock.elapsedRealtime();
+    if (value.length() <= 100) Log.i(TAG, "voice_text=" + value);
   }
 
   private void collectTexts(AccessibilityNodeInfo node, int depth) {
@@ -238,9 +247,9 @@ public class XiaoAiAccessibilityService extends AccessibilityService {
       lastQuery = query;
       lastQueryTimestamp = now;
       lastBridgeAt = now;
+      Log.i(TAG, "bridge player query=" + query + " title=" + title + " artist=" + artist + " rawVoice=" + rawVoiceQuery);
       showOverlay("正在用婳婳音乐搜索: " + query);
       sendToHhMusic(query, true);
-      Log.i(TAG, "bridge player query=" + query + " title=" + title + " artist=" + artist);
     } finally {
       root.recycle();
     }
@@ -249,14 +258,15 @@ public class XiaoAiAccessibilityService extends AccessibilityService {
   private String buildQuery(String title, String artist, long now) {
     String voice = "";
     if (!voiceTexts.isEmpty() && now - voiceTimestamp <= QUERY_WINDOW_MS) {
-      voice = cleanVoiceQuery(voiceTexts.get(voiceTexts.size() - 1));
+      voice = cleanVoiceQuery(rawVoiceQuery.isEmpty() ? voiceTexts.get(voiceTexts.size() - 1) : rawVoiceQuery);
     }
+    // 超级小爱的原始语音是最可靠的意图来源；系统音乐插件窗口文本经常混入推荐、广告或串歌信息。
+    // 只有语音为空时，才把系统曲名/歌手作为兜底。
+    if (!TextUtils.isEmpty(voice)) return voice;
     if (!TextUtils.isEmpty(title)) {
-      // 系统播放器标题是最准确的已选歌曲；歌手只用于同名版本排序。
       if (!TextUtils.isEmpty(artist) && !title.contains(artist)) return (title + " " + artist).trim();
       return title.trim();
     }
-    if (!voice.isEmpty()) return voice;
     // 固件变化兜底：从当前可见节点里寻找类似“歌名 / 歌手”的成对文本。
     if (!playerTexts.isEmpty()) {
       for (int i = playerTexts.size() - 1; i >= 0; i--) {
